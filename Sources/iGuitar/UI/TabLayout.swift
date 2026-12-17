@@ -1,7 +1,6 @@
+import Foundation
 #if canImport(CoreGraphics)
 import CoreGraphics
-#else
-import Foundation
 #endif
 
 /// Visual metrics for tablature rendering. Values are in points at 100% zoom.

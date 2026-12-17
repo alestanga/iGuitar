@@ -1,9 +1,8 @@
 import SwiftUI
 
 struct ContentView: View {
-    @StateObject private var store = SongStore()
-    @StateObject private var playback = PlaybackEngine()
-    @State private var zoom: CGFloat = 1
+    @ObservedObject var store: SongStore
+    @ObservedObject var playback: PlaybackEngine
     @FocusState private var keyFocus: Bool
 
     var body: some View {
@@ -17,7 +16,7 @@ struct ContentView: View {
                     selectedBeatID: store.selectedBeatID,
                     playheadTick: playback.currentTick,
                     isPlaying: playback.isPlaying,
-                    zoom: $zoom,
+                    zoom: $store.zoomLevel,
                     onSelectBeat: { beat in
                         store.selectedBeatID = beat.beatID
                     },
@@ -159,7 +158,7 @@ struct ContentView: View {
         guard let song = store.load(url: url) else { return }
         playback.stop()
         playback.load(song: song)
-        zoom = 1
+        store.zoomLevel = 1
     }
 
     private func togglePlayback() {
@@ -177,34 +176,24 @@ struct ContentView: View {
     }
 
     private func handleKey(_ press: KeyPress) -> KeyPress.Result {
+        // Command-modified shortcuts are handled by the menu bar commands;
+        // ignore them here to avoid double-handling. ⌘O is also handled here
+        // as a fallback, since iPadOS may not surface the File menu's Open
+        // item for non-document apps.
         if press.modifiers.contains(.command) {
-            switch press.characters.lowercased() {
-            case "o":
+            if press.characters.lowercased() == "o" {
                 store.isImporting = true
                 return .handled
-            case "p":
-                togglePlayback()
-                return .handled
-            case "+", "=":
-                zoom = min(3, zoom + 0.2)
-                return .handled
-            case "-":
-                zoom = max(0.6, zoom - 0.2)
-                return .handled
-            case "0":
-                zoom = 1
-                return .handled
-            default:
-                return .ignored
             }
+            return .ignored
         }
 
         if press.characters == "+" || press.characters == "=" {
-            zoom = min(3, zoom + 0.2)
+            store.zoomLevel = min(3, store.zoomLevel + 0.2)
             return .handled
         }
         if press.characters == "-" {
-            zoom = max(0.6, zoom - 0.2)
+            store.zoomLevel = max(0.6, store.zoomLevel - 0.2)
             return .handled
         }
 

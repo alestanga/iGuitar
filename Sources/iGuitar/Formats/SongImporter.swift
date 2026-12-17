@@ -33,7 +33,7 @@ enum SongImporter {
 
     /// Content sniffing for files without a useful extension.
     private static func sniff(data: Data) throws -> Song {
-        let prefix = [UInt8](data.prefix(16))
+        let prefix = [UInt8](data.prefix(64))
         let text = String(decoding: prefix, as: UTF8.self)
 
         if text.hasPrefix("BCFZ") || text.hasPrefix("BCFS") {

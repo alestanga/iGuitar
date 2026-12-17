@@ -5,9 +5,18 @@ import UniformTypeIdentifiers
 enum SupportedTypes {
     static let extensions = ["tg", "gp3", "gp4", "gp5", "gpx"]
 
+    /// Content types offered to the file picker. The explicit UTI
+    /// identifiers declared in Info.plist are used rather than
+    /// UTType(filenameExtension:) (which resolves ".tg" to a dynamic type
+    /// and ".gpx" to the unrelated GPS format type). public.data is included
+    /// as a catch-all because third-party file providers (e.g. Nextcloud)
+    /// report plain/dynamic types that would otherwise grey out our files;
+    /// the extension check in isSupported(url:) still filters the result.
     static var contentTypes: [UTType] {
-        let types = extensions.compactMap { UTType(filenameExtension: $0) }
-        return types.isEmpty ? [.data] : types
+        var types = ["app.iguitar.tuxguitar", "app.iguitar.gp3", "app.iguitar.gp4",
+                     "app.iguitar.gp5", "app.iguitar.gpx"].compactMap { UTType($0) }
+        types.append(.data)
+        return types
     }
 
     static func isSupported(url: URL) -> Bool {
@@ -22,6 +31,7 @@ final class SongStore: ObservableObject {
     @Published var selectedBeatID: UUID?
     @Published var errorMessage: String?
     @Published var isImporting = false
+    @Published var zoomLevel: CGFloat = 1
 
     var selectedTrack: Track? {
         guard let song, song.tracks.indices.contains(selectedTrackIndex) else { return nil }

@@ -37,6 +37,10 @@ targets:
     deploymentTarget: "17.0"
     sources:
       - path: Tests/iGuitarTests
+        excludes:
+          - Fixtures
+      - path: Tests/iGuitarTests/Fixtures
+        buildPhase: resources
     dependencies:
       - target: iGuitar
     settings:

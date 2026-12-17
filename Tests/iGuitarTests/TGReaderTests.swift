@@ -48,10 +48,10 @@ final class TGReaderTests: XCTestCase {
         XCTAssertEqual(firstNote.string, 6)
         XCTAssertEqual(firstNote.fret, 0)
 
-        // Seventh measure: four quarter notes.
-        let measure7 = track.measures[6]
-        XCTAssertEqual(measure7.beats.map(\.start), [0, 960, 1920, 2880])
-        XCTAssertEqual(measure7.beats.first?.voices.first?.duration.value, 4)
+        // Eighth measure: four quarter notes.
+        let eighthMeasure = track.measures[7]
+        XCTAssertEqual(eighthMeasure.beats.map(\.start), [0, 960, 1920, 2880])
+        XCTAssertEqual(eighthMeasure.beats.first?.voices.first?.duration.value, 4)
     }
 
     func testDottedAndTupletDurations() {
